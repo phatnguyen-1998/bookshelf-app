@@ -108,4 +108,23 @@ class AuthTest extends TestCase
         $response->assertRedirect('/login');
         $this->assertGuest();
     }
+
+    public function test_guest_can_view_login_and_register_pages(): void
+    {
+        $this->get('/login')->assertOk();
+        $this->get('/register')->assertOk();
+    }
+
+    public function test_login_shows_japanese_validation_messages(): void
+    {
+        $response = $this->post('/login', [
+            'email' => '',
+            'password' => '',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'email' => 'メールアドレスを入力してください。',
+            'password' => 'パスワードを入力してください。',
+        ]);
+    }
 }
