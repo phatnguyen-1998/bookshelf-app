@@ -3,7 +3,9 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
-use Throwable;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class Handler extends ExceptionHandler
 {
@@ -18,13 +20,21 @@ class Handler extends ExceptionHandler
         'password_confirmation',
     ];
 
-    /**
-     * Register the exception handling callbacks for the application.
-     */
     public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
-            //
+        $this->renderable(function (NotFoundHttpException $exception, Request $request) {
+            if ($request->is('api/v1/books/*')) {
+                return response()->json(['message' => '書籍が見つかりませんでした。'], 404);
+            }
         });
+    }
+
+    // Laravel 標準の message には英語の「(and 1 more error)」が付くため、最初のエラーだけを返す
+    protected function invalidJson($request, ValidationException $exception)
+    {
+        return response()->json([
+            'message' => $exception->validator->errors()->first(),
+            'errors' => $exception->errors(),
+        ], $exception->status);
     }
 }

@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Validation\Rule;
+
+class UpdateBookRequest extends StoreBookRequest
+{
+    public function rules(): array
+    {
+        return array_merge(parent::rules(), [
+            'isbn' => ['required', 'digits:13', Rule::unique('books', 'isbn')->ignore($this->book)],
+        ]);
+    }
+}
