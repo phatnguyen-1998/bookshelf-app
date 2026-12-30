@@ -214,4 +214,4 @@ curl -X POST "http://localhost/api/v1/books" \
 
 ## 作成者
 
-phatnguyen
+グエン　バット　ファット
